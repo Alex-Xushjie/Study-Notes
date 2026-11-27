@@ -310,13 +310,16 @@ class MainWindow(QMainWindow):
         self.button(row, tr('下载 Excel 模板'), self.export_template)
         row = QHBoxLayout()
         box.addLayout(row)
-        self.target = self.combo(row, tr('目标设备'), [])
+        self.target = self.combo(row, tr('目标设备（临时命令与内置测试）'), [])
         self.library_id = self.combo(row, tr('内置测试'), list(PROFILES['cisco_ios']))
         for i in range(self.library_id.count()): self.library_id.setItemData(i,self.library_id.itemText(i))
         self.button(row, tr('从测试库加入队列'), self.add_library)
         row = QHBoxLayout()
         box.addLayout(row)
-        self.command = self.text(row, tr('Quick Command（单行）'))
+        row.addWidget(QLabel(tr('临时命令（每行一条）')))
+        self.command = QTextEdit()
+        self.command.setMaximumHeight(85)
+        row.addWidget(self.command)
         self.expected = self.text(row, tr('预期包含文本（可选，区分大小写）'))
         self.button(row, tr('临时命令加入队列'), self.add_quick)
         self.task_table = self.table(box, [tr('执行'), tr('Test ID'), tr('Hostname'), tr('章节'), tr('测试名称'), tr('步骤数'), tr('命令 / 首步骤'), tr('预期包含')])
@@ -363,7 +366,11 @@ class MainWindow(QMainWindow):
         self.refresh()
 
     def add_quick(self):
-        self.tasks.append(replace(quick(self.target_device(), self.command.text()), expected=self.expected.text()))
+        commands = [line.strip() for line in self.command.toPlainText().splitlines() if line.strip()]
+        if not commands:
+            raise ValueError(tr('请输入至少一条临时命令'))
+        self.tasks.extend([replace(quick(None, command), expected=self.expected.text()) for command in commands])
+        self.command.clear()
         self.dirty = True
         self.refresh()
 
@@ -415,6 +422,11 @@ class MainWindow(QMainWindow):
 
     def run_checked(self):
         tasks = [t for i, t in enumerate(self.tasks) if self.task_table.item(i, 0).checkState() == Qt.Checked]
+        if any(not task.device_id for task in tasks):
+            target = self.target.currentText()
+            if not target:
+                raise ValueError(tr('请选择临时命令的目标设备'))
+            tasks = [task if task.device_id else replace(task, device_id=target) for task in tasks]
         self.start(tasks)
 
     def batch_templates(self):
@@ -647,7 +659,7 @@ class MainWindow(QMainWindow):
     def refresh(self):
         self.project_label.setText(str(self.path or tr('未保存项目')) + (' *' if self.dirty else ''))
         self.fill(self.device_table, [[d.id, d.host, d.platform, d.port, d.username, d.group] for d in self.devices])
-        self.fill(self.task_table, [['', t.id, t.device_id, t.section, t.name or t.command, len(t.steps or [t.command]), t.command, t.expected] for t in self.tasks])
+        self.fill(self.task_table, [['', t.id, t.device_id or tr('运行时选择设备'), t.section, t.name or t.command, len(t.steps or [t.command]), t.command, t.expected] for t in self.tasks])
         for i in range(len(self.tasks)):
             item = self.task_table.item(i, 0)
             item.setFlags(item.flags() | Qt.ItemIsUserCheckable)

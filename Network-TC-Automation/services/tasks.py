@@ -11,7 +11,7 @@ def library(device, library_id, test_id=None):
     return Task(test_id or uuid4().hex, device.id, PROFILES[device.platform][library_id], 'library')
 
 def quick(device, command):
-    return Task(uuid4().hex, device.id, validate_command(command), 'quick')
+    return Task(uuid4().hex, device.id if device else '', validate_command(command), 'quick')
 
 def deduplicate(tasks):
     seen=set(); result=[]

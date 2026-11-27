@@ -18,7 +18,7 @@ def validate(devices, tasks):
         ids.add(d.id)
     for t in tasks:
         if not t.id.strip(): raise ValueError('测试编号不能为空')
-        if t.device_id not in ids: raise ValueError('任务引用未知设备: '+t.device_id)
+        if t.device_id not in ids and not (t.source == 'quick' and t.device_id == ''): raise ValueError('任务引用未知设备: '+t.device_id)
         validate_command(t.command)
         if not isinstance(t.steps,list) or not all(isinstance(c,str) for c in t.steps): raise ValueError("步骤必须为命令列表")
         for command in t.steps: validate_command(command)

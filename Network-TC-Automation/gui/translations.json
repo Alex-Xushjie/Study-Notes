@@ -145,5 +145,10 @@
   "SSH 连通测试（使用设备凭据）": "Test SSH connection (device credentials)",
   "项目保存设备、任务和本机加密凭据；证据位于项目同级 evidence 目录。": "Project stores devices, tests and locally encrypted credentials. Evidence is stored beside the project.",
   "运行结束。设备凭据保留于当前项目，输入框已清除。": "Run finished. Device credentials remain in the project; input field cleared.",
-  "冗余测试工作流（可自定义）": "Redundancy workflows (customizable)"
+  "冗余测试工作流（可自定义）": "Redundancy workflows (customizable)",
+  "临时命令（每行一条）": "Quick commands (one per line)",
+  "请输入至少一条临时命令": "Enter at least one quick command",
+  "请选择临时命令的目标设备": "Select a target device for quick commands",
+  "运行时选择设备": "Select device at run time",
+  "目标设备（临时命令与内置测试）": "Target (quick commands and library)"
 }

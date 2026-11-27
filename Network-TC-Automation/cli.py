@@ -13,6 +13,8 @@ def main():
     parser.add_argument('--timeout',type=int,default=30)
     args=parser.parse_args()
     name,devices,tasks=load(args.project)
+    if any(not task.device_id for task in tasks):
+        parser.error('Run unassigned quick commands from the desktop UI and select a device there.')
     for t in tasks: print(t.device_id,t.command)
     if input('Type RUN to connect: ')!='RUN': return 1
     adapter=SSHAdapter(args.username,getpass.getpass('SSH password: '),args.timeout)
